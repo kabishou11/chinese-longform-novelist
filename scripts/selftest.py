@@ -6,13 +6,18 @@
     python3 scripts/selftest.py
 
 测试正文是程序生成的重复句子，不是小说，也不会留在仓库里。
+另有两项不改任何文件的核对：脚本只 import 标准库；示例书的状态、字数与「示例，非正典」
+标记和文档里引用的一致。
 退出码 0 表示全部通过；1 表示有项目未通过。
 """
 from __future__ import annotations
 
+import ast
+import importlib.util
 import json
 import os
 import shutil
+import site
 import subprocess
 import sys
 import threading
@@ -25,6 +30,7 @@ sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = ROOT / "scripts"
 SCRATCH = ROOT / ".selftest"
+EXAMPLE = ROOT / "examples" / "暮港秤星"
 SCORE = [0, 0]  # 通过数, 总数
 
 FILLER = "潮水退到第二级石阶，林衡把秤盘擦干，等第一位客人上门。\n"
@@ -267,6 +273,80 @@ def test_study(book):
         httpd.server_close()
 
 
+def imported_top_level(path):
+    """解析一个脚本，返回它 import 的顶层模块名。"""
+    names = set()
+    for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"), str(path))):
+        if isinstance(node, ast.Import):
+            names.update(alias.name.partition(".")[0] for alias in node.names)
+        elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+            names.add(node.module.partition(".")[0])
+    return names
+
+
+def in_stdlib(name):
+    """这个顶层模块是不是标准库的一部分。"""
+    known = getattr(sys, "stdlib_module_names", None)
+    if known is not None:
+        return name in known
+    spec = importlib.util.find_spec(name)  # 3.9 没有上面那份名单，改看模块文件放在哪
+    if spec is None:
+        return False
+    if spec.origin is None:  # 内建模块没有对应文件
+        return True
+    origin = Path(spec.origin).resolve()
+    installed = [Path(folder).resolve()
+                 for folder in site.getsitepackages() + [site.getusersitepackages()]]
+    return not any(folder == origin or folder in origin.parents for folder in installed)
+
+
+def test_stdlib_only():
+    print("\n== 只用标准库 ==")
+    local = {path.stem for path in SCRIPTS.glob("*.py")}
+    names = set()
+    for path in sorted(SCRIPTS.glob("*.py")):
+        names |= imported_top_level(path)
+    names -= local
+    foreign = sorted(name for name in names if not in_stdlib(name))
+    check("脚本只 import 标准库模块（{} 个{}）".format(
+        len(names), "" if not foreign else "；不在标准库：" + "、".join(foreign)), not foreign)
+
+
+def test_example():
+    """示例书本身只读不改；要试会被拒绝的命令，先复制一份到临时目录。"""
+    print("\n== 示例书 ==")
+    st = [SCRIPTS / "chapter_state.py", "--book", EXAMPLE]
+    data = json_output(run(st + ["list", "--json"], 0))
+    status = {c["number"]: c["status"] for c in data.get("chapters", [])}
+    check("状态：第 1 章已锁定、第 2 章写作中、第 3 章待写",
+          status == {1: "locked", 2: "in_progress", 3: "pending"})
+    rows = json_output(run([SCRIPTS / "count_words.py", "--book", EXAMPLE, "--all", "--json"], 1))
+    counts = {int(row["label"].split(" ")[1]): row["chars"] for row in rows if "chars" in row}
+    check("有效字数：第 1 章 191、第 2 章 88", counts == {1: 191, 2: 88})
+    run([SCRIPTS / "check_chapter.py", "--book", EXAMPLE, "--all"], 1, "未过：有效字数")
+
+    copy = SCRATCH / "示例书副本"
+    shutil.copytree(EXAMPLE, copy)
+    cp = [SCRIPTS / "chapter_state.py", "--book", copy]
+    print("-- 在示例书的副本上：一章一确认是默认 --")
+    run(cp + ["start", "3"], 2, "默认逐章串行")
+    run(cp + ["lock", "2", "--confirm"], 2, "只有待审的章才能锁定")
+
+    marked = list((EXAMPLE / "09_正式正文").glob("第*章_*.md"))
+    marked += list((EXAMPLE / "10_章节摘要与场景索引").glob("第*章_*_摘要.md"))
+    marked += [EXAMPLE / name for name in (
+        "README.md", "12_近期续写交接包.md", "13_文风与审稿规范.md", "14_主笔接手摘要.md")]
+    marked.append(ROOT / "templates" / "book" / "13_文风与审稿规范.md")
+    unmarked = sorted(path.relative_to(ROOT).as_posix() for path in marked
+                      if "示例，非正典" not in path.read_text(encoding="utf-8"))
+    check("示例内容都标明「示例，非正典」（{} 份文件）".format(len(marked)),
+          len(marked) == 8 and not unmarked)
+    cfg = read_json(EXAMPLE / "book.json")
+    note = str(cfg.get("note", ""))
+    check("示例书的演示下限 150 写明不可用于正式书",
+          cfg.get("min_chars") == 150 and "150" in note and "不可用于正式书" in note)
+
+
 def go():
     if SCRATCH.exists():
         shutil.rmtree(SCRATCH)
@@ -278,6 +358,8 @@ def go():
         test_state(book)
         test_check(book)
         test_study(book)
+        test_stdlib_only()
+        test_example()
     finally:
         shutil.rmtree(SCRATCH, ignore_errors=True)
     print()
