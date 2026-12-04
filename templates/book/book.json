@@ -1,0 +1,36 @@
+{
+  "title": "（书名）",
+  "author": "（笔名）",
+  "min_chars": 2000,
+  "count_basis": "chars",
+  "chapter_pad": 3,
+  "chapter_dir": "09_正式正文",
+  "summary_dir": "10_章节摘要与场景索引",
+  "state_file": "chapter-state.json",
+  "handoff_file": "12_近期续写交接包.md",
+  "forbidden_words_file": "config/style-forbidden.txt",
+  "ledgers": [
+    "00_全书创作总纲.md",
+    "01_作者决策与变更日志.md",
+    "02_世界观与地理.md",
+    "03_力量体系与战力账本.md",
+    "04_人物档案与关系.md",
+    "05_时间线.md",
+    "06_伏笔账本.md",
+    "07_读者已知与角色知识.md",
+    "11_物品经济伤病状态.md",
+    "12_近期续写交接包.md",
+    "13_文风与审稿规范.md",
+    "14_主笔接手摘要.md",
+    "15_续写工作流.md"
+  ],
+  "must_update_after_chapter": [
+    "10_章节摘要与场景索引",
+    "04_人物档案与关系.md",
+    "05_时间线.md",
+    "06_伏笔账本.md",
+    "07_读者已知与角色知识.md",
+    "11_物品经济伤病状态.md",
+    "12_近期续写交接包.md"
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "chapters": [
+    {
+      "number": 1,
+      "title": "秤星初亮",
+      "file": "09_正式正文/第001章_秤星初亮.md",
+      "status": "locked",
+      "created_at": "2026-12-04T11:50:00+08:00",
+      "history": [
+        {
+          "from": "pending",
+          "to": "in_progress",
+          "at": "2026-12-04T11:50:35+08:00",
+          "by": "作者",
+          "action": "start",
+          "note": ""
+        },
+        {
+          "from": "in_progress",
+          "to": "pending_review",
+          "at": "2026-12-04T11:50:35+08:00",
+          "by": "作者",
+          "action": "submit",
+          "note": ""
+        },
+        {
+          "from": "pending_review",
+          "to": "locked",
+          "at": "2026-12-04T11:50:35+08:00",
+          "by": "作者",
+          "action": "lock",
+          "note": ""
+        }
+      ],
+      "started_at": "2026-12-04T11:50:35+08:00",
+      "updated_at": "2026-12-04T11:50:35+08:00",
+      "checks": {
+        "at": "2026-12-04T11:50:35+08:00",
+        "ok": true,
+        "problems": [],
+        "warnings": [
+          "缺失：10_章节摘要与场景索引 里没有第 1 章的摘要"
+        ]
+      },
+      "locked_at": "2026-12-04T11:50:35+08:00",
+      "locked_by": "作者"
+    },
+    {
+      "number": 2,
+      "title": "潮衡未定",
+      "file": "09_正式正文/第002章_潮衡未定.md",
+      "status": "in_progress",
+      "created_at": "2026-12-04T11:50:00+08:00",
+      "history": [
+        {
+          "from": "pending",
+          "to": "in_progress",
+          "at": "2026-12-04T11:50:35+08:00",
+          "by": "作者",
+          "action": "start",
+          "note": ""
+        }
+      ],
+      "started_at": "2026-12-04T11:50:35+08:00",
+      "updated_at": "2026-12-04T11:50:35+08:00"
+    },
+    {
+      "number": 3,
+      "title": "港刻",
+      "file": "09_正式正文/第003章_港刻.md",
+      "status": "pending",
+      "created_at": "2026-12-04T11:50:00+08:00",
+      "history": []
+    }
+  ]
+}

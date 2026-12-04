@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>书房 · 只读进度面板</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <div>
+        <h1 id="book-title">书房</h1>
+        <p class="sub">本地只读面板。它只观察，不能代替作者确认，也不能锁定章节。</p>
+      </div>
+      <div class="tools">
+        <label class="auto"><input type="checkbox" id="auto-refresh" checked> 每 30 秒刷新</label>
+        <button id="refresh" type="button">刷新</button>
+      </div>
+    </header>
+
+    <p class="notice" id="notice" hidden></p>
+
+    <section class="cards" id="status-cards"></section>
+
+    <section>
+      <h2>下一步</h2>
+      <p id="next-step" class="next"></p>
+    </section>
+
+    <section>
+      <h2>近期续写交接包 <small id="handoff-meta"></small></h2>
+      <ul id="handoff-list" class="handoff"></ul>
+    </section>
+
+    <section>
+      <h2>章节 <small id="chapter-meta"></small></h2>
+      <p class="hint">只列出最近 60 章和全部未锁定的章；完整列表请在终端运行 chapter_state.py list。</p>
+      <div class="scroll">
+        <table class="chapters">
+          <thead>
+            <tr>
+              <th>章</th><th>状态</th><th>标题</th><th>有效字数</th><th>摘要</th><th>校验</th><th>写作中的章：最近一行</th>
+            </tr>
+          </thead>
+          <tbody id="chapter-body"></tbody>
+        </table>
+      </div>
+      <p class="orphans" id="orphans" hidden></p>
+    </section>
+
+    <section>
+      <h2>账本</h2>
+      <ul class="ledgers" id="ledger-body"></ul>
+    </section>
+
+    <footer>
+      只读。数据每次刷新都从书目录重新读取，页面本身不保存任何东西，也不向外部发送任何请求。<br>
+      要推进状态，请在终端使用 scripts/chapter_state.py；锁定必须由作者显式执行。
+    </footer>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>
